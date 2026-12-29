@@ -79,6 +79,8 @@ Setup for multiple git identities is also described [here](https://garrit.xyz/po
 
 ### Handy scripts
 
+* `free-space` — clean NuGet, Homebrew, npm, Gradle, uv and Bun caches, then ask before emptying Finder Trash. Stop builds first. Preview with `free-space --dry-run`.
+
 * `gi` — initialize a git repo, make an empty initial commit, then add a starter `.gitignore`
 * `chars` — list files under a path sorted by character count
 * `commit "scope of changes"` — ask Pi to safely inspect and commit the described changes, then exit

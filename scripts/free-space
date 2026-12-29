@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Close IDEs and stop builds before clearing their caches.
+set -euo pipefail
+
+case "$#:${1:-}" in
+  0:) preview=false ;;
+  1:--dry-run) preview=true ;;
+  *) echo 'Usage: free-space [--dry-run]' >&2; exit 2 ;;
+esac
+
+failed=0
+run() {
+  if ! command -v "$1" >/dev/null; then
+    echo "Skipping $1 (not installed)"
+    return 0
+  fi
+  echo "> $*"
+  if ! $preview && ! "$@"; then
+    echo "Failed: $*" >&2
+    failed=1
+  fi
+}
+
+run dotnet nuget locals all --clear
+run brew cleanup --prune=all
+run npm cache clean --force
+run rm -rf "${HOME:?}/.gradle/caches"
+run uv cache clean
+run bun pm cache rm
+
+if $preview; then
+  echo 'Would ask before emptying Trash.'
+elif read -r -p 'Permanently empty Finder Trash on all mounted drives? [y/N] ' answer && [[ $answer == [yY] ]]; then
+  run osascript -e 'tell application "Finder" to empty trash'
+fi
+
+exit "$failed"
